@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or "Admin Dashboard" }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="min-h-screen bg-zinc-950 text-zinc-100">
+  <div class="flex min-h-screen">
+    <aside class="w-72 border-r border-zinc-800 bg-black p-5">
+      <div class="text-xl font-bold text-amber-300">Subscription OS</div>
+      <div class="mt-1 text-xs text-zinc-500">Admin only dashboard</div>
+      <nav class="mt-8 space-y-2 text-sm">
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/">Analytics</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/payments">Payments</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/deliveries">Delivery Queue</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/users">Users</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/subscriptions">Subscriptions</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/categories">Categories</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/plans">Plans</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/coupons">Coupons</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/tickets">Support Tickets</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/admins">Admins</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/roles">Roles & Permissions</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/broadcasts">Broadcasts</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/invoices">Invoices</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/logs">Audit Logs</a>
+        <a class="block rounded px-3 py-2 hover:bg-zinc-900" href="/exports/payments.csv">Export CSV</a>
+      </nav>
+      <form class="mt-8" action="/logout" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="rounded bg-zinc-800 px-3 py-2 text-sm hover:bg-zinc-700">Sign out</button>
+      </form>
+    </aside>
+    <main class="flex-1 p-8">
+      <div class="mb-6 flex items-center justify-between">
+        <form action="/users" method="get" class="flex w-full max-w-xl gap-2">
+          <input name="q" placeholder="Global search: username or Telegram ID" class="w-full rounded bg-zinc-900 px-3 py-2 text-sm ring-1 ring-zinc-800">
+          <button class="rounded bg-amber-300 px-4 py-2 text-sm font-bold text-black">Search</button>
+        </form>
+        <div class="ml-4 text-right text-xs text-zinc-500">{{ admin.email if admin else "" }}</div>
+      </div>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

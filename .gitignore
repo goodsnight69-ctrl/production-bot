@@ -1,0 +1,15 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+storage/payment_screenshots/*
+storage/invoices/*
+storage/backups/*
+storage/category_banners/*
+!storage/payment_screenshots/.gitkeep
+!storage/invoices/.gitkeep
+!storage/backups/.gitkeep
+!storage/category_banners/.gitkeep
+.DS_Store

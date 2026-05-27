@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-3xl font-bold">Payment Screenshot Gallery</h1>
+<div class="mt-5 overflow-hidden rounded border border-zinc-800">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-zinc-900 text-zinc-400"><tr><th class="p-3">Screenshot</th><th>User</th><th>Payment</th><th>Fraud</th><th>OCR</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for p in payments %}
+      <tr class="border-t border-zinc-800 align-top">
+        <td class="p-3 w-44">
+          {% if p.screenshot_path %}
+          <a href="/payments/{{ p.id }}/screenshot" target="_blank"><img src="/payments/{{ p.id }}/screenshot" class="h-28 w-20 rounded object-cover ring-1 ring-zinc-700"></a>
+          {% else %}<span class="text-zinc-500">No image</span>{% endif %}
+        </td>
+        <td class="p-3">@{{ p.user.username or "unknown" }}<div class="text-xs text-zinc-500">{{ p.user.telegram_id }}</div></td>
+        <td>{{ p.category_slug }}<div>{{ p.amount_paise|rupees }}</div><span class="status-pill status-{{ p.status.value }}">{{ p.status.value }}</span></td>
+        <td><span class="rounded px-2 py-1 text-xs {{ 'bg-red-900 text-red-100' if p.fraud_score >= 60 else 'bg-amber-900 text-amber-100' if p.fraud_score >= 30 else 'bg-emerald-900 text-emerald-100' }}">{{ p.fraud_score }}/100</span><div class="mt-2 text-xs text-zinc-500">{{ "%.0f"|format((p.ai_confidence or 0) * 100) }}% confidence</div></td>
+        <td class="max-w-md"><pre class="max-h-32 overflow-auto whitespace-pre-wrap rounded bg-black p-2 text-xs text-zinc-300">{{ p.ocr_text or p.extracted_data.get("text", "") }}</pre></td>
+        <td class="space-y-2">
+          <form method="post" action="/payments/{{ p.id }}/approve"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="rounded bg-emerald-500 px-2 py-1 text-xs text-black">Approve to Delivery</button></form>
+          <form method="post" action="/payments/{{ p.id }}/reject"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="reason" value="Rejected in dashboard"><button class="rounded bg-red-500 px-2 py-1 text-xs text-white">Reject</button></form>
+          <form method="post" action="/payments/{{ p.id }}/notes" class="space-y-1">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <textarea name="note" placeholder="Admin note" class="h-16 w-48 rounded bg-black p-2 text-xs ring-1 ring-zinc-800"></textarea>
+            <button class="rounded bg-zinc-700 px-2 py-1 text-xs">Add Note</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="mt-4 text-sm text-zinc-400">Page {{ page }} · {{ total }} total payments</div>
+{% endblock %}

@@ -1,0 +1,2 @@
+"""Admin-only web dashboard."""
+

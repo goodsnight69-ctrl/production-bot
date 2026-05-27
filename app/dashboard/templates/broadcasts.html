@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-3xl font-bold">Broadcasts</h1>
+<form method="post" action="/broadcasts" class="mt-5 grid grid-cols-4 gap-3 rounded border border-zinc-800 bg-zinc-900 p-4 text-sm">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input name="title" placeholder="title" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <select name="category_id" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+  <input name="scheduled_at" type="datetime-local" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <textarea name="body" placeholder="message" class="col-span-3 rounded bg-black px-3 py-2 ring-1 ring-zinc-800"></textarea>
+  <button class="rounded bg-amber-300 px-4 py-2 font-bold text-black">Schedule</button>
+</form>
+<div class="mt-6 overflow-hidden rounded border border-zinc-800">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-zinc-900 text-zinc-400"><tr><th class="p-3">Title</th><th>Category</th><th>Status</th><th>Scheduled</th><th>Sent</th></tr></thead>
+    <tbody>{% for b in broadcasts %}<tr class="border-t border-zinc-800"><td class="p-3">{{ b.title }}</td><td>{{ b.category_slug or "all" }}</td><td>{{ b.status.value }}</td><td>{{ b.scheduled_at|human_dt }}</td><td>{{ b.sent_count }} sent · {{ b.failed_count }} failed</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}
+

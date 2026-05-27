@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-3xl font-bold">Roles & Permissions</h1>
+<form method="post" action="/roles" class="mt-5 grid grid-cols-4 gap-3 rounded border border-zinc-800 bg-zinc-900 p-4 text-sm">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input name="name" placeholder="Role name" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="slug" placeholder="role-slug" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="description" placeholder="description" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <button class="rounded bg-amber-300 px-4 py-2 font-bold text-black">Create Role</button>
+</form>
+<div class="mt-6 space-y-5">
+  {% for role in roles %}
+  <div class="rounded border border-zinc-800 bg-zinc-900 p-5">
+    <form method="post" action="/roles/{{ role.id }}/update" class="grid grid-cols-5 gap-3 text-sm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input name="name" value="{{ role.name }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+      <input name="slug" value="{{ role.slug }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+      <input name="description" value="{{ role.description }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+      <label class="flex items-center gap-2"><input type="checkbox" name="is_active" value="true" {{ "checked" if role.is_active else "" }}> Active</label>
+      <button class="rounded bg-zinc-700 px-4 py-2">Save Role</button>
+    </form>
+    {% if not role.is_system %}
+    <form method="post" action="/roles/{{ role.id }}/delete" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="rounded bg-red-900 px-3 py-1 text-xs text-red-100">Delete Role</button>
+    </form>
+    {% endif %}
+  </div>
+  <form method="post" action="/roles/{{ role.id }}/permissions" class="rounded border border-zinc-800 bg-zinc-900 p-5">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="flex items-center justify-between"><div><h2 class="text-xl font-bold">{{ role.name }}</h2><p class="text-sm text-zinc-400">{{ role.description }}</p></div><button class="rounded bg-zinc-700 px-4 py-2 text-sm">Save Matrix</button></div>
+    {% set selected = role.permissions|map(attribute='permission_id')|list %}
+    <div class="mt-4 grid grid-cols-4 gap-3 text-sm">
+      {% for permission in permissions %}
+      <label class="flex gap-2 rounded bg-black p-3 ring-1 ring-zinc-800"><input type="checkbox" name="permission_ids" value="{{ permission.id }}" {{ "checked" if permission.id in selected else "" }}><span>{{ permission.name }}<div class="text-xs text-zinc-500">{{ permission.group_name }}</div></span></label>
+      {% endfor %}
+    </div>
+  </form>
+  {% endfor %}
+</div>
+<h2 class="mt-10 text-2xl font-bold">Admin Assignments</h2>
+<div class="mt-4 space-y-3">
+  {% for a in admins %}
+  <form method="post" action="/admins/{{ a.id }}/roles" class="rounded border border-zinc-800 bg-zinc-900 p-4 text-sm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="mb-3 font-bold">{{ a.email }}</div>
+    {% set assigned = a.roles|map(attribute='role_id')|list %}
+    <div class="flex flex-wrap gap-3">
+      {% for role in roles %}
+      <label class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800"><input type="checkbox" name="role_ids" value="{{ role.id }}" {{ "checked" if role.id in assigned else "" }}> {{ role.name }}</label>
+      {% endfor %}
+      <button class="rounded bg-zinc-700 px-4 py-2">Assign</button>
+    </div>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

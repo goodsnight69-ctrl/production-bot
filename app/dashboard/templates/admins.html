@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-3xl font-bold">Admins</h1>
+<form method="post" action="/admins" class="mt-5 grid grid-cols-5 gap-3 rounded border border-zinc-800 bg-zinc-900 p-4 text-sm">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input name="email" type="email" placeholder="email" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="password" type="password" placeholder="temporary password" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="telegram_id" placeholder="telegram id" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <select name="role_ids" multiple class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">{% for role in roles %}<option value="{{ role.id }}">{{ role.name }}</option>{% endfor %}</select>
+  <button class="rounded bg-amber-300 px-4 py-2 font-bold text-black">Create Admin</button>
+</form>
+<div class="mt-6 overflow-hidden rounded border border-zinc-800">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-zinc-900 text-zinc-400"><tr><th class="p-3">Admin</th><th>Roles</th><th>Status</th><th>Last Login</th><th>Action</th></tr></thead>
+    <tbody>{% for a in admins %}<tr class="border-t border-zinc-800"><td class="p-3">{{ a.email }}<div class="text-xs text-zinc-500">{{ a.telegram_id or "" }}</div></td><td>{% for assignment in a.roles %}<span class="mr-1 rounded bg-amber-900 px-2 py-1 text-xs">{{ assignment.role.name }}</span>{% endfor %}</td><td>{{ "Active" if a.is_active else "Suspended" }}</td><td>{{ a.last_login_at|human_dt }}</td><td><form method="post" action="/admins/{{ a.id }}/suspend"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="rounded bg-zinc-700 px-3 py-1 text-xs">{{ "Suspend" if a.is_active else "Restore" }}</button></form></td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}
+

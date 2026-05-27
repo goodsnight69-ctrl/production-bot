@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-3xl font-bold">Access Delivery Center</h1>
+<p class="mt-2 text-sm text-zinc-400">Payment approval only queues access. Invite links and active subscriptions are created from this page.</p>
+
+<section class="mt-6">
+  <h2 class="text-xl font-semibold text-amber-300">Pending Deliveries</h2>
+  <div class="mt-3 overflow-hidden rounded border border-zinc-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-zinc-900 text-zinc-400"><tr><th class="p-3">User</th><th>Plan</th><th>Amount</th><th>Approved</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for p in pending %}
+      <tr class="border-t border-zinc-800">
+        <td class="p-3">@{{ p.user.username or "unknown" }}<div class="text-xs text-zinc-500">{{ p.user.telegram_id }}</div></td>
+        <td>{{ p.category_slug }} · {{ p.plan.name if p.plan else "Custom" }}<div class="text-xs text-zinc-500">{{ p.id }}</div></td>
+        <td>{{ p.amount_paise|rupees }}</td>
+        <td>{{ p.approved_at|human_dt }}</td>
+        <td>
+          <form method="post" action="/deliveries/{{ p.id }}/deliver" class="flex gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input name="note" placeholder="delivery note" class="rounded bg-black px-2 py-1 text-xs ring-1 ring-zinc-800">
+            <button class="rounded bg-emerald-400 px-3 py-1 text-xs font-bold text-black">Deliver Access</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td class="p-4 text-zinc-500" colspan="5">No pending deliveries.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="mt-8">
+  <h2 class="text-xl font-semibold text-emerald-300">Delivered Access</h2>
+  <div class="mt-3 overflow-hidden rounded border border-zinc-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-zinc-900 text-zinc-400"><tr><th class="p-3">User</th><th>Plan</th><th>Delivered</th><th>Controls</th></tr></thead>
+      <tbody>
+      {% for p in delivered %}
+      <tr class="border-t border-zinc-800">
+        <td class="p-3">@{{ p.user.username or "unknown" }}<div class="text-xs text-zinc-500">{{ p.user.telegram_id }}</div></td>
+        <td>{{ p.category_slug }} · {{ p.plan.name if p.plan else "Custom" }}<div class="text-xs text-zinc-500">{{ p.id }}</div></td>
+        <td>{{ p.delivered_at|human_dt }}</td>
+        <td class="flex flex-wrap gap-2 p-3">
+          <form method="post" action="/deliveries/{{ p.id }}/resend"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="rounded bg-zinc-700 px-3 py-1 text-xs">Resend Access</button></form>
+          <form method="post" action="/deliveries/{{ p.id }}/revoke" class="flex gap-2"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input name="reason" placeholder="reason" class="rounded bg-black px-2 py-1 text-xs ring-1 ring-zinc-800"><button class="rounded bg-red-500 px-3 py-1 text-xs text-white">Revoke</button></form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td class="p-4 text-zinc-500" colspan="4">No delivered access yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="mt-8">
+  <h2 class="text-xl font-semibold text-red-300">Rejected Deliveries</h2>
+  <div class="mt-3 overflow-hidden rounded border border-zinc-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-zinc-900 text-zinc-400"><tr><th class="p-3">User</th><th>Payment</th><th>Revoked</th><th>Reason</th></tr></thead>
+      <tbody>
+      {% for p in rejected %}
+      <tr class="border-t border-zinc-800">
+        <td class="p-3">@{{ p.user.username or "unknown" }}</td>
+        <td>{{ p.id }}</td>
+        <td>{{ p.revoked_at|human_dt }}</td>
+        <td>{{ p.delivery_note or "Revoked" }}</td>
+      </tr>
+      {% else %}
+      <tr><td class="p-4 text-zinc-500" colspan="4">No rejected deliveries.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+.status-pill { border-radius: 9999px; padding: 0.15rem 0.55rem; font-size: 0.75rem; font-weight: 700; }
+.status-verified { background: #dcfce7; color: #166534; }
+.status-flagged { background: #fef3c7; color: #92400e; }
+.status-rejected { background: #fee2e2; color: #991b1b; }
+.status-pending_screenshot, .status-verifying { background: #dbeafe; color: #1e40af; }
+.status-open { background: #dbeafe; color: #1e40af; }
+.status-pending { background: #fef3c7; color: #92400e; }
+.status-escalated { background: #fee2e2; color: #991b1b; }
+.status-resolved, .status-closed { background: #dcfce7; color: #166534; }

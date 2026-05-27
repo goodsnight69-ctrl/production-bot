@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-3xl font-bold">{{ ticket.subject }}</h1>
+<p class="mt-1 text-zinc-400">@{{ ticket.user.username or "unknown" }} · {{ ticket.status.value }} · {{ ticket.id }}</p>
+<section class="mt-6 space-y-3">
+  {% for m in ticket.messages|sort(attribute='created_at') %}
+  <div class="rounded border border-zinc-800 bg-zinc-900 p-4">
+    <div class="text-xs uppercase text-zinc-500">{{ m.kind.value }} · {{ m.created_at|human_dt }}</div>
+    <div class="mt-2 whitespace-pre-wrap">{{ m.body }}</div>
+    {% if m.attachment_path %}<div class="mt-2 text-xs text-amber-300">{{ m.attachment_path }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+<form method="post" action="/tickets/{{ ticket.id }}/reply" class="mt-6 rounded border border-zinc-800 bg-zinc-900 p-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <textarea name="body" class="h-32 w-full rounded bg-black p-3 ring-1 ring-zinc-800" placeholder="Reply or internal note"></textarea>
+  <label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" name="internal" value="true"> Internal note only</label>
+  <button class="mt-3 rounded bg-amber-300 px-4 py-2 font-bold text-black">Send</button>
+</form>
+{% endblock %}
+

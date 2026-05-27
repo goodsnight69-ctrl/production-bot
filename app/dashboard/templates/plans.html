@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-3xl font-bold">Plans</h1>
+<form method="post" action="/plans" class="mt-5 grid grid-cols-6 gap-3 rounded border border-zinc-800 bg-zinc-900 p-4 text-sm">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <select name="category_id" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+  <input name="code" placeholder="code" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="name" placeholder="name" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="label" placeholder="button label" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="amount_rupees" type="number" placeholder="₹" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="duration_days" type="number" placeholder="days blank=lifetime" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="discount_percent" type="number" placeholder="discount %" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="sort_order" type="number" placeholder="sort" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <label class="flex items-center gap-2"><input type="checkbox" name="is_most_popular" value="true"> Most Popular</label>
+  <textarea name="features" placeholder="one feature per line" class="col-span-2 rounded bg-black px-3 py-2 ring-1 ring-zinc-800"></textarea>
+  <button class="rounded bg-amber-300 px-4 py-2 font-bold text-black">Create Plan</button>
+</form>
+<div class="mt-5 grid grid-cols-3 gap-4">
+  {% for p in plans %}
+    <div class="rounded border border-zinc-800 bg-zinc-900 p-5">
+      <form method="post" action="/plans/{{ p.id }}/update" class="space-y-2 text-sm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <select name="category_id" class="w-full rounded bg-black px-3 py-2 ring-1 ring-zinc-800">{% for c in categories %}<option value="{{ c.id }}" {{ "selected" if c.id == p.category_id else "" }}>{{ c.name }}</option>{% endfor %}</select>
+        <input name="code" value="{{ p.code }}" class="w-full rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+        <input name="name" value="{{ p.name }}" class="w-full rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+        <input name="label" value="{{ p.label }}" class="w-full rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+        <div class="grid grid-cols-3 gap-2">
+          <input name="amount_rupees" type="number" value="{{ (p.amount_paise / 100)|int }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+          <input name="duration_days" type="number" value="{{ p.duration_days or '' }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+          <input name="sort_order" type="number" value="{{ p.sort_order }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+        </div>
+        <input name="discount_percent" type="number" value="{{ p.discount_percent }}" class="w-full rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+        <textarea name="features" class="h-20 w-full rounded bg-black px-3 py-2 ring-1 ring-zinc-800">{{ p.features.get("items", [])|join("\n") }}</textarea>
+        <div class="flex gap-3">
+          <label><input type="checkbox" name="is_most_popular" value="true" {{ "checked" if p.is_most_popular else "" }}> Popular</label>
+          <label><input type="checkbox" name="is_active" value="true" {{ "checked" if p.is_active else "" }}> Active</label>
+        </div>
+        <button class="rounded bg-zinc-700 px-3 py-2 text-sm">Save</button>
+      </form>
+      <div class="mt-4 border-t border-zinc-800 pt-4">
+        <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">Plan demos</div>
+        <form method="post" action="/plans/{{ p.id }}/demos" class="space-y-2 text-sm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input name="title" placeholder="demo title" class="w-full rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+          <input name="url" placeholder="demo link / bot / channel" class="w-full rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+          <div class="grid grid-cols-2 gap-2">
+            <input name="media_type" placeholder="link/video/gallery" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+            <input name="sort_order" type="number" placeholder="sort" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+          </div>
+          <input name="preview_video_url" placeholder="preview video URL" class="w-full rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+          <textarea name="instructions" placeholder="instructions" class="h-16 w-full rounded bg-black px-3 py-2 ring-1 ring-zinc-800"></textarea>
+          <button class="rounded bg-amber-300 px-3 py-2 text-xs font-bold text-black">Add Demo</button>
+        </form>
+        <div class="mt-3 space-y-2">
+          {% for d in p.demo_links|sort(attribute="sort_order") %}
+          <div class="flex items-center justify-between rounded bg-black px-3 py-2 text-xs">
+            <div>
+              <div class="font-semibold">{{ d.title }}</div>
+              <div class="text-zinc-500">{{ d.media_type }} · {{ "active" if d.is_active else "inactive" }}</div>
+            </div>
+            <form method="post" action="/plans/demos/{{ d.id }}/toggle">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="rounded bg-zinc-700 px-2 py-1">Toggle</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

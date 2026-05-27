@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-3xl font-bold">Coupon Center</h1>
+<p class="mt-2 text-sm text-zinc-400">Supports flat discounts, percentage discounts, expiry, usage limits, per-user limits, category and plan restrictions.</p>
+
+<form method="post" action="/coupons" class="mt-5 grid grid-cols-6 gap-3 rounded border border-zinc-800 bg-zinc-900 p-4 text-sm">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input name="code" placeholder="CODE" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="discount_percent" type="number" placeholder="discount %" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="flat_discount_rupees" type="number" placeholder="flat ₹" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="min_purchase_rupees" type="number" placeholder="min ₹" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="max_uses" type="number" placeholder="max uses" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="per_user_limit" type="number" value="1" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <select name="category_id" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+  <select name="plan_id" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800"><option value="">All plans</option>{% for p in plans %}<option value="{{ p.id }}">{{ p.category_slug }} · {{ p.name }}</option>{% endfor %}</select>
+  <input name="expires_at" type="datetime-local" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <button class="rounded bg-amber-300 px-4 py-2 font-bold text-black">Create Coupon</button>
+</form>
+
+<div class="mt-6 grid grid-cols-2 gap-4">
+  {% for c in coupons %}
+  <div class="rounded border border-zinc-800 bg-zinc-900 p-4 text-sm">
+    <div class="flex items-center justify-between">
+      <div class="text-lg font-bold">{{ c.code }}</div>
+      <span class="rounded px-2 py-1 text-xs {{ 'bg-emerald-900 text-emerald-100' if c.is_active else 'bg-zinc-800 text-zinc-400' }}">{{ "active" if c.is_active else "inactive" }}</span>
+    </div>
+    <form method="post" action="/coupons/{{ c.id }}/update">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="mt-3 grid grid-cols-3 gap-2">
+        <input name="discount_percent" type="number" value="{{ c.discount_percent }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+        <input name="flat_discount_rupees" type="number" value="{{ (c.flat_discount_paise / 100)|int }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+        <input name="min_purchase_rupees" type="number" value="{{ (c.min_purchase_paise / 100)|int }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+        <input name="max_uses" type="number" value="{{ c.max_uses or '' }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+        <input name="per_user_limit" type="number" value="{{ c.per_user_limit }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+        <input name="expires_at" type="datetime-local" value="{{ c.expires_at.strftime('%Y-%m-%dT%H:%M') if c.expires_at else '' }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+      </div>
+      <div class="mt-2 grid grid-cols-2 gap-2">
+        <select name="category_id" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800"><option value="">All categories</option>{% for cat in categories %}<option value="{{ cat.id }}" {{ "selected" if c.category_id == cat.id else "" }}>{{ cat.name }}</option>{% endfor %}</select>
+        <select name="plan_id" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800"><option value="">All plans</option>{% for p in plans %}<option value="{{ p.id }}" {{ "selected" if c.plan_id == p.id else "" }}>{{ p.category_slug }} · {{ p.name }}</option>{% endfor %}</select>
+      </div>
+      <div class="mt-3 flex items-center justify-between text-xs text-zinc-400">
+        <span>Uses: {{ c.used_count }}/{{ c.max_uses or "∞" }}</span>
+        <label class="flex items-center gap-2"><input type="checkbox" name="is_active" value="true" {{ "checked" if c.is_active else "" }}> Active</label>
+      </div>
+      <button class="mt-3 rounded bg-zinc-700 px-3 py-2 text-xs">Save</button>
+    </form>
+    <form method="post" action="/coupons/{{ c.id }}/disable" class="mt-2"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="rounded bg-red-500 px-3 py-2 text-xs text-white">Disable</button></form>
+  </div>
+  {% endfor %}
+</div>
+
+<h2 class="mt-8 text-xl font-semibold">Recent Redemptions</h2>
+<div class="mt-3 overflow-hidden rounded border border-zinc-800">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-zinc-900 text-zinc-400"><tr><th class="p-3">Code</th><th>User ID</th><th>Plan</th><th>Discount</th><th>Final</th></tr></thead>
+    <tbody>
+    {% for r in redemptions %}
+    <tr class="border-t border-zinc-800"><td class="p-3">{{ r.code }}</td><td>{{ r.user_id }}</td><td>{{ r.plan_id or "-" }}</td><td>{{ r.discount_paise|rupees }}</td><td>{{ r.final_amount_paise|rupees }}</td></tr>
+    {% else %}
+    <tr><td colspan="5" class="p-4 text-zinc-500">No coupon redemptions yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

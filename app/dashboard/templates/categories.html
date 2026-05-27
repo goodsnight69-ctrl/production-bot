@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-3xl font-bold">Categories</h1>
+<form method="post" action="/categories" class="mt-5 grid grid-cols-7 gap-3 rounded border border-zinc-800 bg-zinc-900 p-4 text-sm">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input name="slug" placeholder="slug" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="name" placeholder="name" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="landing_title" placeholder="landing title" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="special_start_param" placeholder="start param" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="theme" placeholder="theme" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="theme_color" placeholder="#fbbf24" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="custom_button_text" placeholder="custom button text" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="demo_bot_url" placeholder="demo URL" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="demo_bot_link" placeholder="demo bot link" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <input name="channel_id" placeholder="channel ID" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+  <textarea name="landing_description" placeholder="landing description" class="col-span-3 rounded bg-black px-3 py-2 ring-1 ring-zinc-800"></textarea>
+  <textarea name="onboarding_message" placeholder="onboarding message" class="col-span-3 rounded bg-black px-3 py-2 ring-1 ring-zinc-800"></textarea>
+  <button class="rounded bg-amber-300 px-4 py-2 font-bold text-black">Create</button>
+</form>
+<div class="mt-5 space-y-4">
+  {% for c in categories %}
+  <form method="post" action="/categories/{{ c.id }}/update" class="grid grid-cols-6 gap-3 rounded border border-zinc-800 bg-zinc-900 p-4 text-sm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="slug" value="{{ c.slug }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <input name="name" value="{{ c.name }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <input name="landing_title" value="{{ c.landing_title or '' }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <input name="special_start_param" value="{{ c.special_start_param or '' }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <input name="theme" value="{{ c.theme }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <input name="theme_color" value="{{ c.theme_color }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <input name="custom_button_text" value="{{ c.custom_button_text or '' }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <input name="demo_bot_url" value="{{ c.demo_bot_url or '' }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <input name="demo_bot_link" value="{{ c.demo_bot_link or '' }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <input name="channel_id" value="{{ c.channel_id or '' }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <textarea name="landing_description" class="col-span-3 rounded bg-black px-3 py-2 ring-1 ring-zinc-800">{{ c.landing_description or '' }}</textarea>
+    <textarea name="onboarding_message" class="col-span-3 rounded bg-black px-3 py-2 ring-1 ring-zinc-800">{{ c.onboarding_message or '' }}</textarea>
+    <textarea name="welcome_message" class="col-span-3 rounded bg-black px-3 py-2 ring-1 ring-zinc-800">{{ c.welcome_message }}</textarea>
+    <input name="animation_text" value="{{ c.animation_text }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <input name="sort_order" type="number" value="{{ c.sort_order }}" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <label class="flex items-center gap-2"><input type="checkbox" name="is_visible" value="true" {{ "checked" if c.is_visible else "" }}> Visible</label>
+    <label class="flex items-center gap-2"><input type="checkbox" name="is_active" value="true" {{ "checked" if c.is_active else "" }}> Active</label>
+    <button class="rounded bg-zinc-700 px-4 py-2">Save</button>
+  </form>
+  <form method="post" action="/categories/{{ c.id }}/banner" enctype="multipart/form-data" class="flex items-center gap-3 rounded border border-zinc-800 bg-zinc-900 p-4 text-sm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="w-48 text-zinc-400">{{ c.banner_path or "No banner" }}</div>
+    <input type="file" name="banner" accept="image/*" class="rounded bg-black px-3 py-2 ring-1 ring-zinc-800">
+    <button class="rounded bg-zinc-700 px-4 py-2">Upload Banner</button>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,2 @@
+"""Telegram subscription management ecosystem."""
+
